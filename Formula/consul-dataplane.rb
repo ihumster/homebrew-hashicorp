@@ -1,31 +1,31 @@
 class ConsulDataplane < Formula
   desc "Consul Dataplane"
   homepage "https://github.com/hashicorp/consul-dataplane"
-  version "2.1.0"
+  version "1.8.19"
 
   if OS.mac? && Hardware::CPU.intel?
-    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/2.1.0/consul-dataplane_2.1.0_darwin_amd64.zip"
-    sha256 "5a0219ca775248fdb796171c3fd781f419094620537305c5e1c055bfa9b48b70"
+    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/1.8.19/consul-dataplane_1.8.19_darwin_amd64.zip"
+    sha256 "800ae9a24c70a82ee9d858dc0987c1b57552904544452aae0e4ffe2b626ae03a"
   end
 
   if OS.mac? && Hardware::CPU.arm?
-    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/2.1.0/consul-dataplane_2.1.0_darwin_arm64.zip"
-    sha256 "df539457fbd2a6cc89749ae5eeb8991190b2dc3baafe1d47993c0bd8465e7ad5"
+    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/1.8.19/consul-dataplane_1.8.19_darwin_arm64.zip"
+    sha256 "f647914aab22fc1b830eec4b3c700eebfd9384abc7f374f6bc241e1e17656369"
   end
 
   if OS.linux? && Hardware::CPU.intel?
-    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/2.1.0/consul-dataplane_2.1.0_linux_amd64.zip"
-    sha256 "e73861104867b9dc3f21b97d9aeaa40a9b51f1d32dacb134e21b7fe173724de2"
+    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/1.8.19/consul-dataplane_1.8.19_linux_amd64.zip"
+    sha256 "2104bfcc610b76f65fa1a83ee235e3b8b7e1e8e062a4165b48145319baa5f8fe"
   end
 
   if OS.linux? && Hardware::CPU.arm? && !Hardware::CPU.is_64_bit?
-    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/2.1.0/consul-dataplane_2.1.0_linux_arm.zip"
-    sha256 "aa1a5248cd39fc84ab3f0e14d85f8f526a863c1b452a51d25be07170a8f057e3"
+    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/1.8.19/consul-dataplane_1.8.19_linux_arm.zip"
+    sha256 "f8823723fe15271e26fd49ce6c735f7bfb0606d1eee72faa317a2937a4e762da"
   end
 
   if OS.linux? && Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/2.1.0/consul-dataplane_2.1.0_linux_arm64.zip"
-    sha256 "01d36cd1c635ee48d0340f926f57a06aca3dfc1cddf0aed5ed99a82fb09cca37"
+    url "https://hashicorp-releases.yandexcloud.net/consul-dataplane/1.8.19/consul-dataplane_1.8.19_linux_arm64.zip"
+    sha256 "f3cce3e69b9c248b840894d09bed550997015f929b7bb5fd441f09ea72ec0325"
   end
 
   depends_on "envoy" => :recommended
