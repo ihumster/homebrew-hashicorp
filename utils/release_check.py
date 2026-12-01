@@ -49,16 +49,41 @@ def load_hcl_config():
     return config
 
 
+def stable_version(value):
+    """Parse a stable HashiCorp version as a numeric (major, minor, patch)."""
+    match = re.fullmatch(r"v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", value or "")
+    return tuple(map(int, match.groups())) if match else None
+
+
 def get_latest_release(repo, owner=owner):
-    url = f"https://api.github.com/repos/{owner}/{repo}/releases/latest"
-
-    response = requests.get(url, headers=github_headers)
-
-    if response.status_code == 200:
-        release_date = response.json()
-        return release_date["name"].lstrip("v")
-    else:
-        return None
+    # GitHub's Latest marker can move to an older maintenance branch.
+    url = f"https://api.github.com/repos/{owner}/{repo}/releases"
+    newest = None
+    page = 1
+    while True:
+        try:
+            response = requests.get(
+                url, params={"per_page": 100, "page": page},
+                headers=github_headers, timeout=30,
+            )
+            response.raise_for_status()
+            releases = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            print(f"[WARN] Could not list releases for '{repo}' (page {page}): {exc}")
+            return None
+        if not isinstance(releases, list):
+            print(f"[WARN] Unexpected release response for '{repo}' (page {page})")
+            return None
+        for release in releases:
+            if release.get("draft") or release.get("prerelease"):
+                continue
+            version = stable_version(release.get("tag_name"))
+            if version is not None and (newest is None or version > newest):
+                newest = version
+        if "next" not in response.links:
+            break
+        page += 1
+    return ".".join(map(str, newest)) if newest is not None else None
 
 
 def get_product_sha256(product, version):
@@ -114,33 +139,44 @@ def main():
                 products.append(
                     {
                         "name": name,
-                        "version": str(version_value),
+                        "version": version_value,
                         "file_path": file_path,
                     }
                 )
 
         for product in products:
             latest_release_version = get_latest_release(product["name"])
-            if not product["version"] or product["version"] != latest_release_version:
-                productConfig = get_hcl_config(product["name"], config)
-                if not productConfig:
-                    print(f"[WARN] No HCL config found for '{product['name']}'")
-                productShaDict = get_product_sha256(
-                    product["name"], latest_release_version
+            current = stable_version(product["version"])
+            latest = stable_version(latest_release_version)
+            if current is None or latest is None:
+                print(f"[WARN] No comparable stable versions for '{product['name']}'")
+                continue
+            if latest < current:
+                print(
+                    f"[WARN] Skipping downgrade of '{product['name']}': "
+                    f"{product['version']} -> {latest_release_version}"
                 )
-                if not productShaDict:
-                    print(
-                        f"[WARN] No SHA256 found for '{product['name']}' v{latest_release_version}"
-                    )
-                if productConfig and productShaDict:
-                    productConfig["architectures"][0].update(productShaDict)
-                    productConfig.update({"version": latest_release_version})
-                    rendered_content = template.render(productConfig)
-                    with open(product["file_path"], "w", encoding="utf-8") as out_file:
-                        out_file.write(rendered_content)
-                else:
-                    print(f"Error getting config or sha256 for '{product['name']}'")
-                    # break
+                continue
+            if latest == current:
+                continue
+            productConfig = get_hcl_config(product["name"], config)
+            if not productConfig:
+                print(f"[WARN] No HCL config found for '{product['name']}'")
+            productShaDict = get_product_sha256(
+                product["name"], latest_release_version
+            )
+            if not productShaDict:
+                print(
+                    f"[WARN] No SHA256 found for '{product['name']}' v{latest_release_version}"
+                )
+            if productConfig and productShaDict:
+                productConfig["architectures"][0].update(productShaDict)
+                productConfig.update({"version": latest_release_version})
+                rendered_content = template.render(productConfig)
+                with open(product["file_path"], "w", encoding="utf-8") as out_file:
+                    out_file.write(rendered_content)
+            else:
+                print(f"Error getting config or sha256 for '{product['name']}'")
 
 
 
