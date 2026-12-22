@@ -1,26 +1,26 @@
 class Vault < Formula
   desc "Vault"
   homepage "https://www.vaultproject.io"
-  version "2.2.2"
+  version "2.2.3"
 
   if OS.mac? && Hardware::CPU.intel?
-    url "https://hashicorp-releases.yandexcloud.net/vault/2.2.2/vault_2.2.2_darwin_amd64.zip"
-    sha256 "57ce53e10b266d2c1c2c3646813e434777e9bddb4e5377e7e1250e85ca98a2f9"
+    url "https://hashicorp-releases.yandexcloud.net/vault/2.2.3/vault_2.2.3_darwin_amd64.zip"
+    sha256 "6325de220c11acb339bf45d314e03b40cd4aaf3dd9a7cbe1892e6fc439ec85da"
   end
 
   if OS.mac? && Hardware::CPU.arm?
-    url "https://hashicorp-releases.yandexcloud.net/vault/2.2.2/vault_2.2.2_darwin_arm64.zip"
-    sha256 "75843ff0559dfa4d69bfde073f98caaa22674c27fd80446d092ad2069d7f25f8"
+    url "https://hashicorp-releases.yandexcloud.net/vault/2.2.3/vault_2.2.3_darwin_arm64.zip"
+    sha256 "445baece1ce189f415bddfd266b69698163ed8aa7168a530d6d20bf4ebf8fffe"
   end
 
   if OS.linux? && Hardware::CPU.intel?
-    url "https://hashicorp-releases.yandexcloud.net/vault/2.2.2/vault_2.2.2_linux_amd64.zip"
-    sha256 "5700edf139113609962fe371af7d2a53de8ecb720d545dc39b43de204515d3c4"
+    url "https://hashicorp-releases.yandexcloud.net/vault/2.2.3/vault_2.2.3_linux_amd64.zip"
+    sha256 "20510e55f84c231b78d216539fa0fc8e0116ce1e67ddd6b0f6d57eb730fc3216"
   end
 
   if OS.linux? && Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-    url "https://hashicorp-releases.yandexcloud.net/vault/2.2.2/vault_2.2.2_linux_arm64.zip"
-    sha256 "78634c8672601ad1ca9b27f24e76c54224d12521c59ece957ab8d23976ddca12"
+    url "https://hashicorp-releases.yandexcloud.net/vault/2.2.3/vault_2.2.3_linux_arm64.zip"
+    sha256 "1bb6a68dfd5fb237048c5214efd47456b91ab77783cadcf6e7f71495b5ed5eef"
   end
 
   conflicts_with "vault"
